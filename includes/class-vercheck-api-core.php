@@ -68,6 +68,16 @@ class VERCHECK_API_Core {
 				'permission_callback' => array( $this, 'verify_bearer_token' ),
 			)
 		);
+
+		register_rest_route(
+			$namespace,
+			'/environment',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'handle_environment_request' ),
+				'permission_callback' => array( $this, 'verify_bearer_token' ),
+			)
+		);
 	}
 
 	/**
@@ -140,6 +150,21 @@ class VERCHECK_API_Core {
 		);
 
 		$response = new WP_REST_Response( $response_body );
+		$response->header( 'X-Request-ID', $this->generate_request_id() );
+
+		return $response;
+	}
+
+	/**
+	 * Handles GET /environment requests.
+	 *
+	 * Returns the current PHP, MySQL, WordPress, and VerCheck API versions.
+	 *
+	 * @param WP_REST_Request $request The incoming REST request.
+	 * @return WP_REST_Response
+	 */
+	public function handle_environment_request( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Required by WP REST API callback signature.
+		$response = new WP_REST_Response( $this->checks->get_environment_info() );
 		$response->header( 'X-Request-ID', $this->generate_request_id() );
 
 		return $response;

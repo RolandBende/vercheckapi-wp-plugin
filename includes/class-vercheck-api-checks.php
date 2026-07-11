@@ -143,4 +143,27 @@ class VERCHECK_API_Checks {
 
 		return $all;
 	}
+
+	/**
+	 * Returns the current server environment version info.
+	 *
+	 * @return array{php: string, mysql: string, WordPress: string, vercheck_api: string}
+	 */
+	public function get_environment_info() {
+		global $wpdb;
+		global $wp_version;
+
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$plugin_data = get_plugin_data( VERCHECK_API_FILE );
+
+		return array(
+			'php'          => phpversion(),
+			'mysql'        => $wpdb->db_version(),
+			'wordpress'    => $wp_version,
+			'vercheck_api' => $plugin_data['Version'],
+		);
+	}
 }
